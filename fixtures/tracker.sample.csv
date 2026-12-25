@@ -1,0 +1,8 @@
+date_added,role,company,location,fit_score,status,applied_date,followup_date,salary,source_url,notes
+2026-10-01,Software Engineer - Python,Brightwave,"Cork, Ireland",72,Rejected,2026-10-02,,,https://careers.example/brightwave/1,Rejected 2026-10-04
+2026-10-01,Data Engineer Graduate,Brightwave,"Cork, Ireland",60,Rejected,2026-10-03,,,https://careers.example/brightwave/2,Rejected 2026-10-06
+2026-10-05,Machine Learning Engineer,Halcyon Labs,London,80,Applied,2026-10-06,2026-10-20,,https://careers.example/halcyon/7,
+2026-10-08,2027 Technology Graduate Programme,KLMeridian Trust,London,75,Applied,2026-10-08,"batched, no follow-up",,https://careers.example/klm/grad,
+2026-10-10,AI Engineer,Example Analytics Ltd,London,78,Interview,2026-10-11,2026-10-25,,https://careers.example/exa/3,Recruiter: J. Placeholder
+2026-10-12,Backend Engineer (Python),Example Analytics Ltd,London,74,"ready, not submitted",,,,https://careers.example/exa/4,
+2026-10-14,Senior ML Engineer,Pembury,London,40,skipped,,,,https://careers.example/pembury/9,needs 7+ years

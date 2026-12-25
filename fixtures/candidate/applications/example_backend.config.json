@@ -1,0 +1,9 @@
+{
+  "_doc": "Fictional application config: an unsent CV for a tracker row with no applied date, so its skills override is checked against the master.",
+  "tracker_key": "Example Analytics Ltd | Backend Engineer (Python)",
+  "recipe": {
+    "variant": "BE",
+    "summary_text": "Backend engineer with two years of Java and Python microservices (Spring Boot, FastAPI) and a FastAPI-served RAG project.",
+    "skills_lines": [["Backend", "FastAPI, Spring Boot, PostgreSQL, Elasticsearch"], ["Tooling", "Docker, Git, k6"]]
+  }
+}

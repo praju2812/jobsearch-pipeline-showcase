@@ -1,0 +1,1351 @@
+{
+  "_doc": "Single source of truth for search titles, locations, exclusions and keywords. Read by scripts/config.py. Documented in config/README.md.",
+  "role_families": {
+    "_doc": "Every staged row gets role_family = first family whose title_patterns match (regex, case-insensitive). BREADTH also needs a junior marker (title) or junior exp_level. Rows matching none are labelled OTHER. Titles matching _force_other (quant/FPGA/hardware, and customer-facing AI engineer titles such as 'AI Solutions Engineer') are OTHER regardless of family patterns.",
+    "_force_other": [
+      "\\bquantitative\\s+(researcher|trader|analyst)\\b",
+      "\\bquant\\b",
+      "\\bfpga\\b",
+      "\\bhardware\\b",
+      "\\b(machine learning|ml|ai|nlp|llm)(?:\\s+[\\w&/-]+){0,2}?\\s+(solutions?|sales|marketing|go-to-market|customer|pre-?sales)(?:\\s+[\\w&/-]+){0,2}?\\s+engineer\\b"
+    ],
+    "PRIMARY": {
+      "title_patterns": [
+        "\\b(machine learning|ml|applied ml|ai|applied ai|nlp|llm)(?:\\s+[\\w&/-]+){0,3}?\\s+(engineer|scientist)\\b",
+        "\\bapplied scientist\\b",
+        "\\bmachine learning scientist\\b",
+        "\\bresearch engineer\\b",
+        "\\b(machine learning|ml)\\s+graduate\\b"
+      ],
+      "requires_junior_marker": false
+    },
+    "BACKUP": {
+      "title_patterns": [
+        "\\bsoftware engineer\\b",
+        "\\bsoftware developer\\b",
+        "\\bback[- ]?end (engineer|developer)\\b",
+        "\\bpython (engineer|developer)\\b",
+        "\\bjava (engineer|developer)\\b",
+        "\\bfull[- ]?stack (engineer|developer)\\b",
+        "\\bplatform engineer\\b",
+        "\\btechnology graduate program(me)?\\b",
+        "(?<!civil )(?<!mechanical )(?<!electrical )(?<!manufacturing )(?<!process )(?<!chemical )(?<!structural )(?<!field )(?<!sales )(?<!building )(?<!quality )\\bengineering(?:\\s*[-–—,:|]\\s*|\\s+)associate\\b",
+        "\\bassociate\\s*[-–—,:|]?\\s*(?:software|platform|back[- ]?end)\\s+engineering\\b"
+      ],
+      "_doc_associate": "Bank-style associate engineering titles ('Core Engineering Associate', 'Engineering - Associate', 'Associate, Software Engineering') are BACKUP (added 2026-12-24); 'Associate Software Engineer' already matches 'software engineer'. Civil/mechanical/electrical/manufacturing/process/chemical/structural/field/sales/building/quality engineering associates are excluded.",
+      "requires_junior_marker": false
+    },
+    "BREADTH": {
+      "title_patterns": [
+        "\\bdata scientist\\b",
+        "\\bdata science\\b"
+      ],
+      "requires_junior_marker": true
+    }
+  },
+  "junior_markers": {
+    "_doc": "Whole-word title markers for graduate/junior variants, and exp_level values that count as junior.",
+    "title": [
+      "graduate",
+      "grad",
+      "junior",
+      "associate",
+      "entry level",
+      "entry-level",
+      "campus",
+      "new grad",
+      "early careers",
+      "2027"
+    ],
+    "exp_level": [
+      "junior",
+      "entry",
+      "entry level",
+      "0-2",
+      "graduate"
+    ]
+  },
+  "search_titles": {
+    "_doc": "Query strings sent to the sources. 'full' = London (Adzuna); 'core' = other UK cities, nationwide and international (bounds call count). family is informational: rows are labelled by their actual title, not by the query that found them.",
+    "full": [
+      {
+        "q": "AI engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "machine learning engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "NLP engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "data scientist",
+        "family": "BREADTH",
+        "note": "broad query; only junior/graduate results label BREADTH, the rest OTHER"
+      },
+      {
+        "q": "research engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "AI research engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "applied scientist",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "graduate data scientist",
+        "family": "BREADTH"
+      },
+      {
+        "q": "AI graduate scheme",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "software engineer",
+        "family": "BACKUP"
+      },
+      {
+        "q": "backend engineer",
+        "family": "BACKUP"
+      },
+      {
+        "q": "python engineer",
+        "family": "BACKUP"
+      },
+      {
+        "q": "full stack engineer",
+        "family": "BACKUP"
+      },
+      {
+        "q": "platform engineer",
+        "family": "BACKUP"
+      }
+    ],
+    "core": [
+      {
+        "q": "AI engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "machine learning engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "data scientist",
+        "family": "BREADTH"
+      },
+      {
+        "q": "research engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "software engineer",
+        "family": "BACKUP"
+      }
+    ]
+  },
+  "locations": {
+    "_doc": "Toggle markets with enabled. Order = priority (UK first, London first). adzuna_country null = Adzuna has no index for that country. keywords = lowercase substrings used to recognise a row's market from its location text.",
+    "uk": {
+      "enabled": true,
+      "iso": "GB",
+      "adzuna_country": "gb",
+      "adzuna_cities": [
+        "London",
+        "Manchester",
+        "Bristol",
+        "Edinburgh",
+        "Cambridge",
+        "Glasgow",
+        "Reading"
+      ],
+      "adzuna_nationwide": true,
+      "career_site": [
+        "London, England, United Kingdom",
+        "Manchester, England, United Kingdom",
+        "Bristol, England, United Kingdom",
+        "Edinburgh, Scotland, United Kingdom",
+        "Cambridge, England, United Kingdom"
+      ],
+      "linkedin_location": "United Kingdom",
+      "indeed_country": "uk",
+      "keywords": [
+        "london",
+        "manchester",
+        "bristol",
+        "edinburgh",
+        "cambridge",
+        "glasgow",
+        "reading",
+        "leeds",
+        "birmingham",
+        "oxford",
+        "bath",
+        "warwick",
+        "coventry",
+        "nottingham",
+        "leicester",
+        "bedford",
+        "norwich",
+        "ipswich",
+        "colchester",
+        "chelmsford",
+        "southampton",
+        "portsmouth",
+        "brighton",
+        "slough",
+        "watford",
+        "luton",
+        "stevenage",
+        "guildford",
+        "woking",
+        "basingstoke",
+        "bracknell",
+        "farnborough",
+        "fareham",
+        "milton keynes",
+        "swindon",
+        "gloucester",
+        "cheltenham",
+        "worcester",
+        "hereford",
+        "telford",
+        "shrewsbury",
+        "stoke-on-trent",
+        "preston",
+        "bolton",
+        "wigan",
+        "sheffield",
+        "liverpool",
+        "newcastle",
+        "sunderland",
+        "middlesbrough",
+        "peterborough",
+        "northampton",
+        "salisbury",
+        "canterbury",
+        "maidstone",
+        "aberdeen",
+        "dundee",
+        "stirling",
+        "kirkcaldy",
+        "cardiff",
+        "swansea",
+        "belfast",
+        "exeter",
+        "plymouth",
+        "bournemouth",
+        "poole",
+        "abingdon",
+        "nuneaton",
+        "walsall",
+        "wolverhampton",
+        "solihull",
+        "united kingdom",
+        "uk",
+        "england",
+        "scotland",
+        "wales",
+        "northern ireland"
+      ],
+      "required_languages": []
+    },
+    "ireland": {
+      "enabled": true,
+      "iso": "IE",
+      "adzuna_country": null,
+      "adzuna_cities": [],
+      "adzuna_nationwide": false,
+      "career_site": [
+        "Dublin, Leinster, Ireland"
+      ],
+      "keywords": [
+        "dublin",
+        "ireland",
+        "cork",
+        "galway",
+        "limerick"
+      ],
+      "required_languages": [],
+      "linkedin_location": "Ireland"
+    },
+    "netherlands": {
+      "enabled": false,
+      "iso": "NL",
+      "adzuna_country": "nl",
+      "adzuna_cities": [
+        "Amsterdam"
+      ],
+      "adzuna_nationwide": false,
+      "career_site": [
+        "Amsterdam, North Holland, Netherlands"
+      ],
+      "keywords": [
+        "amsterdam",
+        "netherlands",
+        "rotterdam",
+        "utrecht",
+        "eindhoven",
+        "the hague",
+        "den haag",
+        "nederland"
+      ],
+      "required_languages": [
+        "dutch"
+      ]
+    },
+    "germany": {
+      "enabled": false,
+      "iso": "DE",
+      "adzuna_country": "de",
+      "adzuna_cities": [
+        "Berlin",
+        "Munich"
+      ],
+      "adzuna_nationwide": false,
+      "career_site": [
+        "Berlin, Berlin, Germany",
+        "Munich, Bavaria, Germany"
+      ],
+      "keywords": [
+        "berlin",
+        "munich",
+        "münchen",
+        "germany",
+        "deutschland",
+        "hamburg",
+        "frankfurt"
+      ],
+      "required_languages": [
+        "german"
+      ]
+    },
+    "luxembourg": {
+      "enabled": false,
+      "iso": "LU",
+      "adzuna_country": null,
+      "adzuna_cities": [],
+      "adzuna_nationwide": false,
+      "career_site": [
+        "Luxembourg, Luxembourg, Luxembourg"
+      ],
+      "keywords": [
+        "luxembourg",
+        "luxemburg"
+      ],
+      "required_languages": [
+        "french",
+        "german"
+      ]
+    },
+    "india": {
+      "enabled": false,
+      "iso": "IN",
+      "adzuna_country": "in",
+      "adzuna_cities": [
+        "Bangalore",
+        "Hyderabad",
+        "Pune"
+      ],
+      "adzuna_nationwide": false,
+      "career_site": [
+        "Bengaluru, Karnataka, India",
+        "Hyderabad, Telangana, India",
+        "Pune, Maharashtra, India"
+      ],
+      "keywords": [
+        "india",
+        "bangalore",
+        "bengaluru",
+        "hyderabad",
+        "pune",
+        "mumbai",
+        "chennai",
+        "gurgaon",
+        "noida"
+      ],
+      "required_languages": []
+    }
+  },
+  "extra_location_keywords": {
+    "_doc": "Accepted by the career-board location filter in addition to enabled markets' keywords.",
+    "accept": [
+      "remote",
+      "europe"
+    ],
+    "non_uk_for_sponsor_check": [
+      "france",
+      "spain",
+      "belgium"
+    ],
+    "_non_target_doc": "scripts/common.market_drop() uses these to drop a staged row whose location is POSITIVELY a non-target country. The enabled markets' city keyword lists are target-city whitelists, not country detectors (they don't list Oxford, Nottingham, Dusseldorf, Koln...), so the gate keeps a row unless it can identify a foreign country here -- a UK/DE town it doesn't recognise is kept, not dropped. names = whole substrings of the location text; iso = exact comma/pipe/bullet-separated tokens. Target countries (GB/IE/NL/DE/LU and aliases) are deliberately absent.",
+    "non_target_countries": {
+      "names": [
+        "afghanistan", "albania", "algeria", "andorra", "angola", "argentina",
+        "armenia", "australia", "austria", "azerbaijan", "bahrain", "bangladesh",
+        "belarus", "belgium", "bolivia", "bosnia", "brazil", "bulgaria", "cambodia",
+        "cameroon", "canada", "chile", "china", "colombia", "croatia", "cyprus",
+        "czech", "czechia", "denmark", "ecuador", "egypt", "estonia", "ethiopia",
+        "finland", "france", "georgia", "ghana", "greece", "guatemala", "hong kong",
+        "hungary", "iceland", "india", "indonesia", "iran", "iraq", "israel",
+        "italy", "japan", "jordan", "kazakhstan", "kenya", "south korea", "korea",
+        "kuwait", "latvia", "lebanon", "lithuania", "malaysia", "malta", "mexico",
+        "moldova", "monaco", "mongolia", "montenegro", "morocco", "nepal",
+        "new zealand", "nigeria", "north macedonia", "norway", "oman", "pakistan",
+        "panama", "paraguay", "peru", "philippines", "poland", "portugal", "qatar",
+        "romania", "russia", "saudi arabia", "serbia", "singapore", "slovakia",
+        "slovenia", "south africa", "spain", "sri lanka", "sweden", "switzerland",
+        "taiwan", "tanzania", "thailand", "tunisia", "turkey", "türkiye", "uganda",
+        "ukraine", "united arab emirates", "united states", "uruguay", "usa",
+        "uzbekistan", "venezuela", "vietnam"
+      ],
+      "iso": [
+        "us", "usa", "ca", "pt", "es", "fr", "ch", "sg", "hk", "ae", "qa", "il",
+        "au", "nz", "cn", "kr", "jp", "id", "br", "mx", "za", "pl", "bg", "cz",
+        "gr", "cy", "si", "ro", "dk", "se", "fi", "my", "th", "ph", "ru", "ua"
+      ]
+    }
+  },
+  "title_exclusions": {
+    "_doc": "Whole-word, case-insensitive. A title containing any of these as a whole word/phrase is dropped after every pull.",
+    "terms": [
+      "Senior",
+      "Sr",
+      "Staff",
+      "Principal",
+      "Lead",
+      "Manager",
+      "Head",
+      "Director",
+      "VP",
+      "Vice President",
+      "Data Engineer",
+      "Data Engineering",
+      "Analytics Engineer",
+      "ETL",
+      "BI",
+      "Data Analyst",
+      "Intern",
+      "Internship",
+      "Placement",
+      "Apprentice",
+      "Apprenticeship",
+      "Duales Studium",
+      "Werkstudent",
+      "Ausbildung"
+    ],
+    "exceptions": {
+      "_doc": "A term is NOT applied when the title also contains any of these (whole word/phrase, case-insensitive).",
+      "Intern": [
+        "Full-Time",
+        "Full Time",
+        "Graduate"
+      ],
+      "Internship": [
+        "Full-Time",
+        "Full Time",
+        "Graduate"
+      ]
+    }
+  },
+  "description_exclusions": {
+    "_doc": "Regexes (case-insensitive) over the description. Any match drops the row after every pull.",
+    "clearance": [
+      "\\b(sc|dv|edv)\\b[^.\\n]{0,40}\\b(clearance|cleared|vetting)\\b",
+      "\\b(security check|developed vetting)\\s*\\((sc|dv)\\)",
+      "\\b(must|required to|need to|able to|willing to|eligible to)\\b[^.\\n]{0,40}\\b(hold|have|obtain|gain|undergo|achieve)\\b[^.\\n]{0,40}\\bsecurity clearance\\b",
+      "\\bsecurity check\\b[^.\\n]{0,20}\\b(clearance|vetting|cleared)\\b",
+      "\\b(undergo|undertake|pass|obtain|achieve)\\b[^.\\n]{0,60}\\bnational security vetting\\b"
+    ],
+    "nationality": [
+      "\\b(must|need to|required to)\\s+(be|hold)\\s+(a\\s+)?(british|uk|eu|european union)\\s+(citizen|national|passport)",
+      "\\b(british|uk|eu|european union)\\s+(citizenship|nationality)\\s+(is\\s+)?(required|essential|mandatory)",
+      "\\b(british|uk|eu|european union)\\s+(citizens|nationals)\\s+only\\b",
+      "\\bsole\\s+(british|uk)\\s+national",
+      "\\bopen\\s+(only\\s+)?to\\s+(british|uk|eu)\\s+(citizens|nationals)(\\s+only)?\\b"
+    ],
+    "paid_training": [
+      "no experience (needed|required)",
+      "zero experience required",
+      "train online at your own pace",
+      "traineeship is designed to get you",
+      "future-proof your career in artificial intelligence"
+    ]
+  },
+  "contract_rules": {
+    "_doc": "Three outcomes, applied in scripts/common.py (contract_class / drop_reason) at every pull and in refilter.py. (1) CONTRACTOR -> always dropped ('contract'): IR35 / day rate / per-day pay / umbrella company / freelance / self-employed / limited-company / hourly contract in the JD, or contractor / freelance / interim / (PAYE) in the TITLE -- UNLESS the JD also offers PERMANENT employment (the Makers Foundry 'day rate OR a long term permanent employment contract' case, permanent_exception_patterns). 'Full-time' alone does NOT exempt: contract ads say 'full-time contract'. (2) FTC -> KEPT and labelled 'FTC' (D3, decided 2026-12-24): explicit fixed-term wording (fixed_term_patterns: fixed-term, FTC, maternity/parental cover), OR ambiguous contract wording ('12-month contract', 'contract of 6 months', 'Type: Contract', '(Contract)' title -> ambiguous_contract_patterns / ambiguous_contract_title_patterns) together with at least one employee benefit (employee_benefit_patterns: pension, annual leave, private medical, life assurance, parental leave, share options...). Contractor signals always win over FTC wording. A kept FTC gets 'FTC: N months[, ends by emi_date]; extension not guaranteed' in fit_reason (prescore.py) and the FTC label on the shortlist. The earlier licensed-sponsor and > min_term_months gates are retired; min_term_months / emi_date now only drive the note. (3) CONTRACT-UNCLEAR -> dropped ('contract: no employee benefits stated'): ambiguous contract wording with no benefit and no fixed-term wording, which reads as a contractor engagement.",
+    "min_term_months": 12,
+    "emi_date": "2028-01",
+    "hard_signal_patterns": [
+      "\\b(inside|outside)\\s+ir35\\b",
+      "\\bir35\\b",
+      "\\bday\\s*rate\\b",
+      "£\\s?\\d{2,4}(?:\\.\\d+)?\\s*k?\\s*(?:per day|/day|a day|daily|pd)\\b",
+      "\\bumbrella\\s+company\\b",
+      "\\bfreelance\\b",
+      "\\bself[- ]employ(?:ed|ment)\\s+(?:basis|contract|role|position|contractor)\\b",
+      "\\bon\\s+a\\s+self[- ]employed\\b",
+      "\\b(?:via|through)\\s+(?:your\\s+own\\s+)?(?:limited|ltd)\\s+company\\b",
+      "\\bcontract\\b(?=[^.]{0,25}\\b(?:per hour|/hour|hourly|compensation:)\\b)"
+    ],
+    "hard_signal_title_patterns": [
+      "\\bcontractor\\b",
+      "\\bfreelance\\b",
+      "\\binterim\\b",
+      "\\bpaye\\b"
+    ],
+    "ambiguous_contract_patterns": [
+      "\\b(?:type|employment|position|contract type|job type)\\s*[:\\-]?\\s*contract\\b",
+      "\\b\\d{1,2}\\s*[- ]?\\s*months?\\s+(?:fixed[- ]term\\s+)?contract\\b",
+      "\\bcontract\\s+(?:of|for)\\s+\\d{1,2}\\s*months?\\b",
+      "\\b(?:this|a|the)\\s+(?:is\\s+a\\s+)?contract\\s+(?:role|position|opportunity)\\b"
+    ],
+    "ambiguous_contract_title_patterns": [
+      "\\(\\s*contract\\s*\\)",
+      "\\bcontract\\s*$"
+    ],
+    "employee_benefit_patterns": [
+      "\\bpension\\b",
+      "\\bannual\\s+leave\\b",
+      "\\b\\d{2}\\s+days'?\\s+(?:of\\s+)?(?:annual\\s+leave|holiday|paid\\s+holiday|vacation)\\b",
+      "\\bholiday\\s+(?:allowance|entitlement)\\b",
+      "\\bprivate\\s+(?:medical|health)\\b",
+      "\\bhealth(?:care)?\\s+insurance\\b",
+      "\\blife\\s+(?:assurance|insurance)\\b",
+      "\\b(?:maternity|paternity|parental)\\s+leave\\b",
+      "\\bshare\\s+options?\\b",
+      "\\bemployee\\s+(?:benefits|assistance|share)\\b",
+      "\\bcycle[- ]to[- ]work\\b",
+      "\\bsick\\s+pay\\b"
+    ],
+    "permanent_exception_patterns": [
+      "\\bpermanent\\b"
+    ],
+    "fixed_term_patterns": [
+      "\\bfix(?:ed)?[- ]term\\b",
+      "\\bftc\\b",
+      "\\bmaternity\\s+cover\\b",
+      "\\bmat\\s+cover\\b",
+      "\\bparental\\s+(?:leave\\s+)?cover\\b"
+    ]
+  },
+  "prescreen": {
+    "_doc": "Pre-screen (scripts/prescreen.py), run inside prescore.py after every pull, before scoring. Each staged row gets prescreen = pass | flag | skip, prescreen_codes, prescreen_evidence (the matched snippet), contract_label (FTC). A skip blanks prescore (excluded_reason 'prescreen: <codes>') so it never reaches the rubric or the shortlist; flags stay scored and are shown on the shortlist. Every skip/flag is logged to pipeline/prescreen_log_<date>.csv. Decisions 2026-12-24: D1 an explicit 'no sponsorship' / 'existing right to work' line is a FLAG in the UK (ranked below every other shortlisted role) and a SKIP in Ireland (and any other market); hedged/office-specific wording is always a flag. D2 skip when the stated minimum is >= skip_min_years, flag when >= flag_min_years. D3 contractor roles are dropped at pull (contract_rules); kept fixed-term employment is labelled FTC here. D4 sponsor-register status is a shortlist column, never a flag. Sponsorship phrases come from prescore.sponsorship.no/offers and clearance/nationality from description_exclusions, so each pattern lives in one place.",
+    "uk_no_sponsorship_action": "flag",
+    "other_market_no_sponsorship_action": "skip",
+    "skip_min_years": 5,
+    "flag_min_years": 4,
+    "sponsorship_hedge": "\\b(?:usually|typically|generally|normally|may not|might not|in most cases|for this office|netherlands|amsterdam|united states|u\\.s\\.)\\b|\\(IND\\)",
+    "intermediary": {
+      "_doc": "Intermediary posts (added 2026-12-24): a talent platform or agency posting for another employer, e.g. 'Bridgehire is collaborating with Nimbus Robotics to connect them with professionals' or a RemoteStar post that never names the employer. Flagged 'intermediary' (never skipped); the employer named in the JD is extracted into real_employer, and check_sponsors checks THAT name against the register instead of the intermediary's (Bridgehire otherwise matched an unrelated 'ARCHER (UK) LIMITED'). companies: exact company names (case-insensitive) that only post for others. patterns: regexes with a named group 'emp' for the employer when the JD names one; matched case-sensitively so 'emp' starts with a capital. A company naming itself (fraud warnings: 'agencies working on behalf of Anthropic') is ignored. 'hiring for X' and a bare 'our client' are deliberately absent: X is usually a role, and consultancies say 'our client' about their own work.",
+      "companies": [
+        "Bridgehire",
+        "RemoteStar"
+      ],
+      "patterns": [
+        "\\bis collaborating with (?P<emp>[A-Z][\\w&'\\-]*(?:\\.[a-z]{2,3})?(?: [A-Z0-9][\\w&'\\-]*(?:\\.[a-z]{2,3})?){0,4}) to (?:connect|find|hire|recruit)",
+        "\\b[Oo]n behalf of (?:our client,? )?(?P<emp>[A-Z][\\w&'\\-]*(?:\\.[a-z]{2,3})?(?: [A-Z0-9][\\w&'\\-]*(?:\\.[a-z]{2,3})?){0,4})",
+        "\\b[Pp]artner(?:ed|ing)? with (?P<emp>[A-Z][\\w&'\\-]*(?:\\.[a-z]{2,3})?(?: [A-Z0-9][\\w&'\\-]*(?:\\.[a-z]{2,3})?){0,4}) to (?:hire|find|recruit|connect)",
+        "\\b[Oo]ur client,? (?P<emp>[A-Z][\\w&'\\-]*(?:\\.[a-z]{2,3})?(?: [A-Z0-9][\\w&'\\-]*(?:\\.[a-z]{2,3})?){0,4})\\s*,"
+      ],
+      "emp_stopwords": [
+        "We",
+        "Our",
+        "The",
+        "This",
+        "They",
+        "You",
+        "A",
+        "An",
+        "Their"
+      ]
+    },
+    "us_only_text": [
+      "\\bremote\\s*[\\(\\-–,]\\s*(?:united states|usa|us)\\b",
+      "\\b(?:us|u\\.s\\.|usa|united states)[\\s-]+(?:only|based only)\\b",
+      "\\bmust\\s+(?:be\\s+)?(?:located|based|reside|residing|live)\\s+in\\s+the\\s+(?:us|u\\.s\\.|united states)\\b",
+      "\\b(?:authori[sz]ed|eligible|legally able)\\s+to\\s+work\\s+in\\s+the\\s+(?:us|u\\.s\\.|united states)\\b",
+      "\\bus\\s+(?:citizen|person)s?\\s+only\\b"
+    ],
+    "us_state_codes": "AL AK AZ AR CA CO CT FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC",
+    "us_location_words": [
+      "\\bunited states\\b",
+      "\\busa\\b",
+      "\\bu\\.s\\.a?\\.?(?!\\w)"
+    ],
+    "home_location_words": [
+      "\\buk\\b",
+      "\\bunited kingdom\\b",
+      "\\bengland\\b",
+      "\\bscotland\\b",
+      "\\bwales\\b",
+      "\\blondon\\b",
+      "\\bireland\\b",
+      "\\bdublin\\b",
+      "\\bemea\\b",
+      "\\beurope\\b",
+      "\\bgb\\b"
+    ],
+    "years_patterns": [
+      "(\\d{1,2}(?:\\.5)?)\\s*\\+?\\s*(?:years|yrs)\\b[^.;\\n]{0,40}\\bexperience\\b",
+      "\\bexperience\\b[^.;\\n]{0,30}?(\\d{1,2}(?:\\.5)?)\\s*\\+?\\s*(?:years|yrs)\\b",
+      "\\b(?:minimum|at least|min\\.?)\\s+(?:of\\s+)?(\\d{1,2}(?:\\.5)?)\\s*\\+?\\s*(?:years|yrs)\\b",
+      "(\\d{1,2}(?:\\.5)?)\\s*\\+?\\s*(?:years|yrs)\\b\\s+(?:(?:in|of|as|with)\\s+)?(?:professional|commercial|industry|relevant|hands-on|production|software|engineering|ml|machine learning|ai|data|python|backend)\\b"
+    ],
+    "years_soft": "\\b(?:typically|usually|preferred|desirable|ideally|nice to have|bonus|or equivalent|or a (?:phd|master'?s)|or (?:an? )?(?:phd|msc|master'?s))\\b",
+    "frameworks": {
+      "_doc": "Core languages/frameworks absent from RESUME_MASTER.md (checked 2026-12-24). any_case is matched case-insensitively; exact_case case-sensitively (bare 'Go' and 'Rails' are English words).",
+      "PHP/Laravel": {
+        "any_case": "\\b(?:php|laravel|symfony)\\b",
+        "exact_case": null
+      },
+      ".NET/C#": {
+        "any_case": "(?:\\.net\\b|\\bc#|\\basp\\.net\\b|\\bdotnet\\b)",
+        "exact_case": null
+      },
+      "Ruby/Rails": {
+        "any_case": "\\b(?:ruby on rails|ruby)\\b",
+        "exact_case": "\\bRails\\b"
+      },
+      "Go": {
+        "any_case": "\\bgolang\\b",
+        "exact_case": "\\b(?:in|with|using|and|or|written in|knowledge of|experience in)\\s+Go\\b(?![\\w-])|(?<![\\w.])Go(?=\\s*(?:[,/);+&]|\\.(?:\\s|$)|$|\\s(?:or|and|developer|engineer|experience|services|microservices|code|backend)\\b))"
+      },
+      "Rust": {
+        "any_case": "\\brust\\b",
+        "exact_case": null
+      }
+    },
+    "fw_required": "\\b(?:must|required|requirement|essential|proficien\\w*|strong|expert\\w*|deep|solid|commercial|production|extensive|\\d\\+?\\s*(?:years|yrs)|experience (?:in|with)|you(?:'ll| will)? (?:have|bring)|written in|our stack is|we use|built (?:in|on|with))\\b",
+    "fw_alternative": "\\b(?:or equivalent|or similar|or comparable|or (?:an)?other|or any|one of|any (?:modern|of the following|other)|such as|e\\.g\\.|nice to have|desirable|bonus|preferred|a plus|ideally|willing(?:ness)? to learn|happy to learn|not required|don'?t need)\\b|\\b(?:python|java|kotlin|typescript|javascript)\\b\\s*(?:,|/|or)|(?:,|/|or)\\s*\\b(?:python|java|kotlin|typescript)\\b",
+    "fw_known": "\\b(?:python|java|sql)\\b"
+  },
+  "language_rule": {
+    "_doc": "Applied only to markets whose required_languages is non-empty (NL, DE, LU). A clause matching a 'required' pattern for one of that market's languages, with no 'plus' marker in the same clause, drops the row. A 'plus' mention is kept and noted in language_note.",
+    "languages": {
+      "german": {
+        "names": [
+          "german",
+          "deutsch",
+          "deutschkenntnisse"
+        ],
+        "required": [
+          "\\bgerman\\b[^.;\\n]{0,30}\\b(fluent|fluency|required|essential|mandatory|must|native)\\b",
+          "\\bfluent\\b[^.;\\n]{0,25}\\bgerman\\b",
+          "\\b(fließend|fliessend|verhandlungssicher|sehr gut|muttersprachlich)\\w*\\b[^.;\\n]{0,30}\\bdeutsch",
+          "\\bdeutsch\\w*\\b[^.;\\n]{0,30}\\b(fließend|fliessend|verhandlungssicher|muttersprach|erforderlich|voraussetzung)\\w*",
+          "\\b(excellent|very good|strong|professional|business)\\b[^.;\\n]{0,20}\\bgerman\\b",
+          "\\b(german|deutsch\\w*)\\b[^;\\n]{0,40}\\b(b2|c1|c2)\\b",
+          "\\b(b2|c1|c2)\\b[^;\\n]{0,40}\\b(german|deutsch\\w*)\\b"
+        ]
+      },
+      "dutch": {
+        "names": [
+          "dutch",
+          "nederlands"
+        ],
+        "required": [
+          "\\bnederlands\\w*\\b[^.;\\n]{0,40}\\b(vereist|vloeiend|uitstekend|noodzakelijk|moedertaal)\\w*",
+          "\\bdutch\\b[^.;\\n]{0,30}\\b(fluent|fluency|required|essential|mandatory|must|native)\\b",
+          "\\bfluent\\b[^.;\\n]{0,25}\\bdutch\\b",
+          "\\b(vloeiend|uitstekende?|goede?)\\b[^.;\\n]{0,30}\\bnederlands",
+          "\\bbeheersing van de nederlandse taal\\b",
+          "\\b(excellent|very good|strong|professional|business)\\b[^.;\\n]{0,20}\\bdutch\\b",
+          "\\b(dutch|nederlands\\w*)\\b[^;\\n]{0,40}\\b(b2|c1|c2)\\b",
+          "\\b(b2|c1|c2)\\b[^;\\n]{0,40}\\b(dutch|nederlands\\w*)\\b"
+        ]
+      },
+      "french": {
+        "names": [
+          "french",
+          "français",
+          "francais"
+        ],
+        "required": [
+          "\\bfran[cç]ais\\b[^.;\\n]{0,30}\\b(courant|exig[ée]|indispensable|obligatoire)\\b",
+          "\\bfrench\\b[^.;\\n]{0,30}\\b(fluent|fluency|required|essential|mandatory|must|native)\\b",
+          "\\bfluent\\b[^.;\\n]{0,25}\\bfrench\\b",
+          "\\bma[iî]trise\\b[^.;\\n]{0,20}\\bfran[cç]ais",
+          "\\b(excellent|very good|strong|professional|business)\\b[^.;\\n]{0,20}\\bfrench\\b",
+          "\\b(french|fran[cç]ais\\w*)\\b[^;\\n]{0,40}\\b(b2|c1|c2)\\b",
+          "\\b(b2|c1|c2)\\b[^;\\n]{0,40}\\b(french|fran[cç]ais\\w*)\\b",
+          "\\bma[iî]tris\\w*\\b[^.;\\n]{0,30}\\bfran[cç]ais"
+        ]
+      }
+    },
+    "plus_markers": [
+      "a plus",
+      "is a plus",
+      "plus point",
+      "nice to have",
+      "nice-to-have",
+      "advantage",
+      "advantageous",
+      "beneficial",
+      "preferred",
+      "preferable",
+      "bonus",
+      "desirable",
+      "not required",
+      "not essential",
+      "von vorteil",
+      "wünschenswert",
+      "ein plus",
+      "pluspunt",
+      "un atout",
+      "atout"
+    ],
+    "detection": {
+      "_doc": "A JD is English when English stopwords are at least min_english_ratio of its first 400 words and beat every other language. Shorter than min_words = not judged. Otherwise the language must be positively identified (stopword set >= min_hits, or a non-Latin script) to count as non-English; sparse English with nothing else identified (keyword lists) counts as English.",
+      "min_hits": 8,
+      "stopwords": {
+        "english": [
+          "the",
+          "and",
+          "with",
+          "you",
+          "our",
+          "we",
+          "for",
+          "will",
+          "are",
+          "your",
+          "to",
+          "of",
+          "in",
+          "is",
+          "this"
+        ],
+        "german": [
+          "und",
+          "der",
+          "die",
+          "das",
+          "wir",
+          "sie",
+          "mit",
+          "für",
+          "ist",
+          "du",
+          "deine",
+          "ihre",
+          "unsere",
+          "oder",
+          "bei",
+          "eine",
+          "einen"
+        ],
+        "dutch": [
+          "het",
+          "een",
+          "wij",
+          "jij",
+          "jouw",
+          "voor",
+          "met",
+          "van",
+          "ons",
+          "onze",
+          "je",
+          "bij",
+          "zijn",
+          "naar",
+          "ook"
+        ],
+        "french": [
+          "le",
+          "les",
+          "des",
+          "une",
+          "vous",
+          "nous",
+          "avec",
+          "pour",
+          "est",
+          "sur",
+          "dans",
+          "votre",
+          "notre",
+          "du",
+          "au"
+        ],
+        "spanish": [
+          "el",
+          "la",
+          "los",
+          "las",
+          "una",
+          "con",
+          "para",
+          "por",
+          "que",
+          "del",
+          "nuestro",
+          "nuestra",
+          "tu",
+          "usted",
+          "somos"
+        ],
+        "italian": [
+          "il",
+          "gli",
+          "una",
+          "con",
+          "per",
+          "che",
+          "della",
+          "nostro",
+          "nostra",
+          "sei",
+          "siamo",
+          "delle",
+          "alla",
+          "nel"
+        ],
+        "polish": [
+          "i",
+          "w",
+          "z",
+          "na",
+          "do",
+          "jest",
+          "oraz",
+          "dla",
+          "się",
+          "nie",
+          "jako",
+          "które",
+          "będziesz"
+        ],
+        "portuguese": [
+          "o",
+          "os",
+          "uma",
+          "com",
+          "para",
+          "que",
+          "do",
+          "da",
+          "nosso",
+          "nossa",
+          "você",
+          "somos",
+          "seu"
+        ]
+      },
+      "min_words": 60,
+      "min_english_ratio": 0.05,
+      "scripts": {
+        "Russian (Cyrillic)": "[\\u0400-\\u04FF]",
+        "Greek": "[\\u0370-\\u03FF]",
+        "Arabic": "[\\u0600-\\u06FF]",
+        "Chinese/Japanese (CJK)": "[\\u3040-\\u30FF\\u4E00-\\u9FFF]"
+      },
+      "min_script_ratio": 0.3
+    }
+  },
+  "dates": {
+    "_doc": "posted_date is ISO-8601 UTC. Relative texts ('5 hours ago') are parsed against the pull time; rows with no date get date_unknown=true and are kept."
+  },
+  "shortlist": {
+    "_doc": "Windows for scripts/shortlist.py, which prints the daily shortlist in two sections (scoring unchanged -- it ranks by the latest rubric score where a row has one, else prescore; OTHER-family and excluded rows never qualify). NEW catches roles early; BACKLOG stops aged-but-good roles being forgotten (the Voyagr.com/Adlumen case). new_within_hours: NEW = posted within this many hours, date known, not in tracker. backlog_min_days/backlog_max_days: BACKLOG = aged in [min,max] days OR date_unknown, not in tracker, not marked closed by a liveness check. new_top/backlog_top: rows shown per section.",
+    "new_within_hours": 72,
+    "backlog_min_days": 4,
+    "backlog_max_days": 30,
+    "new_top": 10,
+    "backlog_top": 5,
+    "agency_top": 5,
+    "_doc_agency": "Agency posts (company on config/fit_rules.json's agency lists, or an intermediary-flagged post whose JD names no employer) never take NEW/BACKLOG places; up to agency_top of them are shown in a separate 'Agency posts' section at the bottom (added 2026-12-24). An intermediary post that names its employer stays in the main sections.",
+    "reminders": [
+      {"_doc": "Shown at the top of every daily shortlist dated on or after 'from' until this entry is deleted (so a missed day doesn't lose it).",
+       "from": "2027-01-15",
+       "text": "example reminder: re-check per-source volumes after the holiday period"}
+    ],
+    "closed_values": ["closed", "expired", "dead", "gone", "removed"]
+  },
+  "current_location": {
+    "_doc": "Hard-drop a role that requires the candidate to be CURRENTLY based/resident somewhere they are not (the example candidate is UK-based) -- e.g. Voyagr.com 'candidates must be currently based in the Netherlands'. Distinct from the job's own location (relocation is fine). To avoid dropping a plain 'must be based in Amsterdam; relocation supported', a strong_pattern fires only when 'currently'/'already' is present; a bare_pattern ('must be based/located in X', no 'currently') fires ONLY when a no_relocation_pattern also appears in the JD. Kept when X names the UK home base or remote/anywhere. Applied in scripts/common.drop_reason and refilter.py.",
+    "strong_patterns": [
+      "\\bmust (?:be (?:currently|already)|(?:currently|already) be)\\s+(?:based|located|resident|residing|living)\\s+in\\s+(?:the\\s+)?([a-z .,'\\-]{3,40})",
+      "\\bmust (?:currently|already)\\s+reside\\s+in\\s+(?:the\\s+)?([a-z .,'\\-]{3,40})"
+    ],
+    "bare_patterns": [
+      "\\bmust be (?:based|located)\\s+in\\s+(?:the\\s+)?([a-z .,'\\-]{3,40})"
+    ],
+    "no_relocation_patterns": [
+      "\\bno relocation\\b",
+      "\\bdoes not come with relocation\\b",
+      "\\b(?:do(?:es)?|will) not (?:offer|provide|include) relocation\\b",
+      "\\brelocation (?:is|will)(?: not| n't)(?: be)? (?:provided|offered|available|supported)\\b",
+      "\\bwithout relocation\\b"
+    ],
+    "home_keep": ["uk", "united kingdom", "england", "scotland", "wales", "northern ireland",
+                  "london", "britain", "great britain", "remote", "anywhere"]
+  },
+  "ats": {
+    "_doc": "Company career-board title filter (case-insensitive substrings). Location filter = enabled markets' keywords + extra_location_keywords.accept.",
+    "title_keywords": [
+      "ai engineer",
+      "machine learning",
+      " ml ",
+      "mlops",
+      "nlp",
+      "data scientist",
+      "research engineer",
+      "applied scientist",
+      "software engineer",
+      "backend",
+      "python",
+      "full stack",
+      "platform engineer",
+      "graduate",
+      "data engineer"
+    ]
+  },
+  "freehire": {
+    "_doc": "Countries = iso codes of enabled markets. One API call per query (countries are a parameter), so adding markets costs no extra calls.",
+    "queries": [
+      {
+        "q": "machine learning engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "AI engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "NLP engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "data scientist",
+        "family": "BREADTH"
+      },
+      {
+        "q": "research engineer",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "applied scientist",
+        "family": "PRIMARY"
+      },
+      {
+        "q": "software engineer",
+        "family": "BACKUP"
+      },
+      {
+        "q": "backend engineer",
+        "family": "BACKUP"
+      }
+    ]
+  },
+  "adzuna": {
+    "_doc": "Adzuna API call budget (scripts/adzuna_pull.py). Adzuna's terms publish no numbers ('limits ... are shown in your account'), so set monthly_call_limit to what your dashboard shows. Every call (failed ones too) is appended to pipeline/adzuna_calls.csv. At warn_fraction of the limit the run prints a WARNING (shown atop the daily shortlist); at the limit Adzuna is skipped for the rest of the calendar month, and a run that would cross it makes only the calls left.",
+    "monthly_call_limit": 1000,
+    "warn_fraction": 0.8
+  },
+  "reed": {
+    "_doc": "Reed Jobseeker API (scripts/reed_pull.py). Free key from reed.co.uk/developers, HTTP basic auth with the key as username (REED_API_KEY in .env). Search returns at most 100 results per call and only a description snippet; the full JD comes from the details endpoint (one call per job), fetched only for rows that are new, inside the date window and survive the post-pull title rules. Carve-out (decided 2026-12-24): postedByDirectEmployer=true on every search, and any employer name matching fit_rules.json agency_names/agency_exact is dropped as a backstop. Reed publishes no rate limit, so calls are paced by sleep_seconds. Queries reuse search_titles: 'full' for London, 'core' for UK-wide.",
+    "base_url": "https://www.reed.co.uk/api/1.0",
+    "posted_by_direct_employer": true,
+    "london_distance_miles": 15,
+    "results_per_query": 100,
+    "pages_per_query": 1,
+    "sleep_seconds": 1.0,
+    "max_detail_calls": 150
+  },
+  "prescore": {
+    "_doc": "Deterministic pre-score (scripts/prescore.py). score = family_base + boosts - downranks, clamped into the family's band. Every adjustment is written to fit_reason. All regexes are case-insensitive.",
+    "family_base": {
+      "PRIMARY": 55,
+      "BREADTH": 45,
+      "BACKUP": 55,
+      "OTHER": 10
+    },
+    "bands": {
+      "_doc": "[min, max] after adjustments. OTHER is capped below every other family so it is always the lowest band. Eligible rows never score below 1; excluded rows get a blank prescore and an excluded_reason.",
+      "OTHER": [
+        1,
+        19
+      ],
+      "default": [
+        20,
+        100
+      ]
+    },
+    "boost": {
+      "_doc": "Model-building signals: +weight per distinct term found, capped.",
+      "weight": 4,
+      "cap": 28,
+      "terms": {
+        "PyTorch": "\\bpytorch\\b",
+        "fine-tuning": "\\bfine[- ]?tun(e|es|ed|ing)\\b",
+        "transformers": "\\btransformers?\\b",
+        "NLP": "\\bnlp\\b|\\bnatural language processing\\b",
+        "LLM": "\\bllms?\\b|\\blarge language models?\\b",
+        "RAG": "\\brag\\b|\\bretrieval[- ]augmented\\b",
+        "model evaluation": "\\bmodel evaluation\\b|\\bevaluat(e|ing|ion of) (ml |machine learning |ai )?models\\b|\\bevals?\\b|\\bevaluation (framework|harness|pipeline)s?\\b",
+        "hallucination": "\\bhallucinat",
+        "model training": "\\bmodel training\\b|\\btrain(ing)? (and (evaluat|deploy)\\w* )?(ml |machine learning |deep learning |neural )?models\\b",
+        "inference optimisation": "\\binference (optimi[sz]ation|latency|performance|efficiency)\\b|\\boptimi[sz]\\w* inference\\b",
+        "distillation": "\\b(knowledge |model )?distillation\\b",
+        "quantisation": "\\bquanti[sz]ation\\b",
+        "experiment design": "\\bexperiment(al)? design\\b|\\bdesign(ing)? experiments\\b|\\ba/b test"
+      }
+    },
+    "backend_boost": {
+      "_doc": "Backend/software signals, weighted EQUAL to the ML boost so software roles can score like ML ones (getting hired is the priority; backend is the most provable profile). Applied additively alongside the ML boost.",
+      "weight": 4,
+      "cap": 28,
+      "terms": {
+        "Java": "\\bjava\\b",
+        "Spring Boot": "\\bspring[\\s-]?boot\\b|\\bspring framework\\b",
+        "Python backend": "\\bpython\\b",
+        "FastAPI": "\\bfastapi\\b|\\bfast api\\b",
+        "REST APIs": "\\brest(ful)?\\b|\\bapis?\\b|\\bweb services\\b",
+        "microservices": "\\bmicroservices?\\b",
+        "distributed systems": "\\bdistributed systems?\\b|\\bdistributed computing\\b",
+        "Elasticsearch": "\\belastic ?search\\b|\\bkibana\\b|\\bopensearch\\b",
+        "SQL optimisation": "\\bsql\\b|\\bquery optimi[sz]ation\\b|\\bpostgres\\b|\\boracle\\b|\\brelational databases?\\b",
+        "performance/load testing": "\\bload test|\\bperformance (test|optimi|tuning)|\\bp95\\b|\\blatency\\b|\\bk6\\b|\\bthroughput\\b",
+        "fintech/payments": "\\bfintech\\b|\\bpayments?\\b|\\bbanking\\b|\\btrading\\b"
+      }
+    },
+    "domain_boost": {
+      "_doc": "Extra boost for preferred settings: +weight per domain found, capped. Clauses matching ignore_benefits_patterns (benefits text) are removed before detection, so 'bank holidays' or 'private medical' never count as a finance/health domain.",
+      "weight": 6,
+      "cap": 8,
+      "domains": {
+        "finance/insurance": "\\b(bank|banking|fintech|financial services|insurance|insurer|asset management|payments|trading|wealth management)\\b",
+        "health/clinical": "\\b(health ?care|healthtech|clinical|medical|patients?|hospital|pharma\\w*|biotech|life sciences)\\b",
+        "research lab": "\\b(research lab|research laboratory|ai lab|research institute|frontier lab|r&d lab|ai safety institute)\\b"
+      },
+      "ignore_benefits_patterns": [
+        "\\bbank holidays?\\b",
+        "\\bhealth ?(insurance|care plan|cash plan|benefits?)\\b",
+        "\\bprivate (medical|health ?care|healthcare|health)\\b",
+        "\\bmedical (insurance|cover|plan)\\b",
+        "\\bdental\\b",
+        "\\bpensions?\\b",
+        "\\blife (assurance|insurance)\\b",
+        "\\bincome protection\\b",
+        "\\bwell-?being\\b",
+        "\\bcycle[- ]to[- ]work\\b",
+        "\\bgym\\b",
+        "\\bemployee assistance\\b",
+        "\\bholiday allowance\\b",
+        "\\bannual leave\\b",
+        "\\bparental leave\\b",
+        "\\bshare (scheme|options?|purchase)\\b",
+        "\\bbenefits?\\b[^.]{0,20}\\binclud"
+      ]
+    },
+    "downrank": {
+      "_doc": "Pipeline/platform/ops/client-facing signals: -per_hit per distinct term (capped); if the description is DOMINATED by them (>= dominated_min_hits distinct terms and more than its boost terms), -dominated_penalty instead.",
+      "per_hit": 2,
+      "cap": 10,
+      "dominated_min_hits": 3,
+      "dominated_penalty": 15,
+      "terms": {
+        "ETL": {
+          "pattern": "\\betl\\b|\\belt\\b"
+        },
+        "Airflow": {
+          "pattern": "\\bairflow\\b"
+        },
+        "dbt": {
+          "pattern": "\\bdbt\\b"
+        },
+        "Spark pipelines": {
+          "pattern": "\\bspark\\b[^.]{0,40}\\bpipelines?\\b|\\bpipelines?\\b[^.]{0,40}\\bspark\\b"
+        },
+        "data warehousing": {
+          "pattern": "\\bdata ?warehous\\w*|\\bsnowflake\\b|\\bredshift\\b|\\bbigquery\\b|\\blakehouse\\b"
+        },
+        "heavy SQL": {
+          "pattern": "\\bsql\\b",
+          "min_count": 4
+        },
+        "reporting/BI": {
+          "pattern": "\\b(reporting|dashboards?|power bi|tableau|looker)\\b",
+          "min_count": 2
+        },
+        "Kubernetes/platform ops": {
+          "pattern": "\\bkubernetes\\b|\\bk8s\\b|\\bplatform operations\\b|\\binfrastructure as code\\b|\\bterraform\\b|\\bhelm\\b"
+        },
+        "Data Platform": {
+          "pattern": "\\bdata platforms?\\b"
+        },
+        "on-call": {
+          "pattern": "\\bon[- ]call\\b|\\bpager ?duty\\b|\\bout[- ]of[- ]hours support\\b"
+        },
+        "client-facing presentation": {
+          "pattern": "\\bclient[- ]facing\\b|\\bcustomer[- ]facing\\b|\\bpresent(ing|ations?)? to (clients|customers|executives)\\b|\\bpre[- ]?sales\\b|\\bworkshops with clients\\b"
+        }
+      }
+    },
+    "phd_publications": {
+      "_doc": "Downrank (not exclude) roles that require a PhD or first-author publications.",
+      "penalty": 12,
+      "patterns": [
+        "\\bph\\.?d\\.?\\b[^.;\\n]{0,40}\\b(required|essential|mandatory|is a must|must have)\\b",
+        "\\b(must|required to|need to) (have|hold) (a )?ph\\.?d",
+        "\\bfirst[- ]author\\b",
+        "\\b(track record|record) of publications?\\b",
+        "\\bpublications? (at|in) (top[- ]tier |leading )?(venues|conferences|neurips|icml|iclr|acl|cvpr)\\b"
+      ]
+    },
+    "experience": {
+      "_doc": "Downrank roles whose stated minimum years exceeds max_years_ok by a flat penalty. Catches years with or without the word 'experience' ('4+ years in applied ML', '3+ yrs building', 'minimum of 5 years working on'). Years above 15 are ignored as noise (company age etc.).",
+      "max_years_ok": 3,
+      "penalty": 15,
+      "patterns": [
+        "(\\d{1,2})\\s*\\+?\\s*(?:-|–|to)?\\s*(?:\\d{1,2})?\\s*\\+?\\s*(?:years|yrs)\\b[^.;\\n]{0,40}\\bexperience",
+        "\\bexperience\\b[^.;\\n]{0,30}?(\\d{1,2})\\s*\\+?\\s*(?:years|yrs)\\b",
+        "(\\d{1,2})\\s*\\+?\\s*(?:-|–|to)?\\s*(?:\\d{1,2})?\\s*\\+?\\s*(?:years|yrs)\\b\\s+(?:(?:in|of|as)\\s+)?(?:a\\s+|an\\s+)?(?:professional|commercial|industry|industrial|relevant|hands-on|practical|production|applied|software|engineering|ml|machine learning|ai|data|python|backend|research|deep learning|nlp)\\b",
+        "(\\d{1,2})\\s*\\+?\\s*(?:-|–|to)?\\s*(?:\\d{1,2})?\\s*\\+?\\s*(?:years|yrs)\\b\\s+(?:(?:in|of|as|with|on|spent)\\s+)?(?:building|working|developing|shipping|designing|delivering|writing|deploying|engineering|programming|coding|training)\\b",
+        "\\b(?:minimum|at least|min\\.?)\\s+(?:of\\s+)?(\\d{1,2})\\s*\\+?\\s*(?:years|yrs)\\b"
+      ]
+    },
+    "salary": {
+      "_doc": "UK base salary as a seniority proxy (scripts/prescore.py salary_penalty). If the parsed LOWER bound in GBP is >= threshold_gbp, subtract penalty -- the same magnitude as the >3-years downrank. Applied only to UK and blank/remote (UK-rules) rows; non-GBP salaries and day rates are ignored by the parser. ranges_only=true penalises only genuine posted ranges (lo != hi) and SPARES single-value figures (lo == hi), which Adzuna writes for its own salary ESTIMATES -- so an estimated 79588-79588 on a 3+-years role is not wrongly treated as senior.",
+      "threshold_gbp": 70000,
+      "penalty": 15,
+      "ranges_only": true
+    },
+    "recruiter_downrank": {
+      "_doc": "Third-party recruiters/agencies repost the same client role under several names and hide the employer, so sponsor status and true seniority can't be verified. Rows whose company matches one of these names (WHOLE WORD, case-insensitive, via config._word_regex -- so 'Hays' does not hit 'Hayes') are downranked by penalty in scripts/prescore.py. Matching (prescore.recruiter_matches, 2026-12-24) uses the full-name rule of fit_filter.is_agency: a multi-word name matches whole-word anywhere; a single word ('Hays', 'Huxley', 'Harnham', 'SThree') matches only the whole company name or a full agency name starting with it that config/fit_rules.json knows, so 'Hays Bakery' and 'Huxley Estates' are not downranked.",
+      "penalty": 8,
+      "agencies": [
+        "Huxley",
+        "Hays",
+        "SThree",
+        "Maxwell Bond",
+        "83zero",
+        "Harnham",
+        "Michael Page",
+        "Robert Half",
+        "Gazelle Global",
+        "Computer Futures",
+        "Henderson Scott",
+        "Tenth Revolution",
+        "MRJ Recruitment",
+        "Damia Group",
+        "Vbeyond",
+        "Diana Duggan",
+        "Carousel Consultancy",
+        "Insight International",
+        "Spait Infotech"
+      ]
+    },
+    "sponsorship": {
+      "_doc": "sponsorship_signal is based on registers where they exist (UK Home Office, NL IND), plus explicit statements in the description. offers/no patterns below detect those statements.",
+      "offers": [
+        "\\bvisa sponsorship (is |will be )?(available|offered|provided|possible)\\b",
+        "\\b(we|can|will|able to|happy to) (offer |provide )?(visa )?sponsor(ship)?\\b",
+        "\\bsponsorship (is )?(available|offered|provided)\\b",
+        "\\bprovide a skilled worker visa\\b",
+        "\\bskilled worker (visa )?sponsorship\\b(?![^.]{0,30}\\bnot\\b)",
+        "\\bvisa (support|assistance) (is )?(available|provided|offered)\\b",
+        "\\brelocation (and|&) visa support\\b"
+      ],
+      "no": [
+        "\\b(no|not able to|unable to|cannot|can't|can ?not|do not|don't|does not|will not|won't|are not able to)\\b[^.]{0,30}\\b(offer|provide|support)?[^.]{0,10}\\b(visa )?sponsor(ship)?\\b",
+        "\\bsponsorship (is )?not (available|offered|provided|possible)\\b",
+        "\\bwithout (the need for |requiring )?(visa )?sponsorship\\b",
+        "\\b(must|need to) (already )?have (the |an existing |full )?(right to work|work authori[sz]ation|work permit)\\b",
+        "\\bexisting right to work\\b",
+        "\\bright to work[^.\\n]{0,40}\\bwithout\\s+(?:any\\s+)?restrictions?\\b",
+        "\\bunrestricted\\s+right to work\\b",
+        "\\bwork in the (?:UK|U\\.K\\.|United Kingdom|Ireland)[^.\\n]{0,30}\\bwithout (?:any )?(?:visa )?restrictions?\\b",
+        "\\bwithout (?:any )?visa restrictions?\\b"
+      ],
+      "uk": {
+        "register_yes": 0,
+        "register_uncertain": 0,
+        "register_no": -10,
+        "register_group_licensed": -5,
+        "register_unchecked": 0,
+        "jd_no_sponsorship": -8,
+        "jd_offers": 4
+      },
+      "nl": {
+        "ind_yes": 0,
+        "ind_uncertain": 0,
+        "ind_no": -10,
+        "ind_unknown": -10,
+        "jd_no_sponsorship": "exclude",
+        "jd_offers": 4
+      },
+      "other_eu": {
+        "_doc": "Ireland, Germany, Luxembourg: no public register used; unclear is neutral.",
+        "markets": [
+          "ireland",
+          "germany",
+          "luxembourg"
+        ],
+        "unclear": 0,
+        "jd_no_sponsorship": "exclude",
+        "jd_offers": 4
+      }
+    },
+    "specialist_downrank": {
+      "_doc": "Specialist requirements outside the candidate's experience (GPU kernels, large-scale pre-training, billion-parameter models): -per_hit per distinct term, capped.",
+      "per_hit": 10,
+      "cap": 20,
+      "terms": {
+        "CUDA": "\\bcuda\\b",
+        "kernel development": "\\b(triton|cutlass|cute dsl|pallas)\\b|\\b(gpu |custom |cuda )?kernels? (development|engineering|optimi[sz]ation)\\b|\\bkernel[- ]level\\b|\\bwrit(e|ing) (gpu |custom )?kernels\\b",
+        "large-scale pre-training": "\\b(large[- ]scale|distributed|frontier) (model )?pre[- ]?training\\b|\\bpre[- ]?train(ing)? (of )?(large|foundation|frontier) models\\b",
+        "billion-parameter": "\\bbillion[- ]parameters?\\b|>\\s*\\d+(\\.\\d+)?\\s*b\\b|\\b\\d+(\\.\\d+)?\\s*(b|bn)\\+?[- ]param\\w*\\b|\\b\\d+(\\.\\d+)?\\s*billion\\+? param\\w*"
+      }
+    },
+    "learning_language": {
+      "_doc": "A JD whose PRIMARY language is one the candidate would be learning gets -penalty, even when an 'or equivalent' line lets it past the pre-screen (decided 2026-12-25; the Brightwave 'Software Engineer - Golang' case). Primary = a learning language named in the title with no known language there, else the learning language mentioned more often in title+JD than any known language (a tie, e.g. 'Java or Kotlin', is not primary). TypeScript-only = TypeScript mentioned and neither known language anywhere. from_prescreen reuses the pre-screen's framework patterns (prescreen.frameworks) so Go keeps its exact-case rule; extra adds patterns of its own. One penalty per row.",
+      "penalty": 10,
+      "from_prescreen": ["Go", "Rust", ".NET/C#", "PHP/Laravel"],
+      "extra": {
+        "Kotlin": "\\bkotlin\\b"
+      },
+      "typescript": "\\btypescript\\b",
+      "known": {
+        "Java": "\\bjava\\b",
+        "Python": "\\bpython\\b"
+      }
+    },
+    "jd_language": {
+      "_doc": "English check: a description long enough to judge (detection.min_words) that is not English gets -penalty; the detected language is named when identifiable (stopword sets, or Cyrillic/Greek/Arabic script).",
+      "penalty": 25
+    },
+    "snippet": {
+      "_doc": "Rows whose description is shorter than max_chars are flagged snippet_only=true (truncated aggregator text). Their score can only miss terms, so rubric selection also takes snippet_only rows scoring within rubric.snippet_margin of the cutoff.",
+      "max_chars": 800
+    },
+    "rubric": {
+      "_doc": "Which rows go to the score-jobs rubric pass (scripts/prescore.py --rubric-set). OTHER and excluded rows never do.",
+      "top_london": 25,
+      "top_per_eu_market": 5,
+      "eu_markets": [
+        "ireland",
+        "netherlands",
+        "germany",
+        "luxembourg"
+      ],
+      "snippet_margin": 15
+    },
+    "grad": {
+      "_doc": "Applies only to is_grad_scheme rows. Starts on/before early_start_by get +early_boost; starts on/after late_start_from get late_downrank unless the description itself says visa sponsorship is offered. Year-only start dates get neither. A fit_reason note flags limits on prior work experience.",
+      "early_start_by": "2027-02",
+      "early_boost": 8,
+      "late_start_from": "2027-08",
+      "late_downrank": -10,
+      "experience_limit_patterns": [
+        "\\bno more than\\s+(?:\\d+|one|two|three|six|twelve|eighteen)\\s+(?:months?|years?)['’]?\\s*(?:of\\s+)?(?:\\w+[- ]?){0,5}experience",
+        "\\b(?:less|fewer) than\\s+(?:\\d+|one|two|three)\\s+(?:months?|years?)['’]?\\s*(?:of\\s+)?(?:\\w+[- ]?){0,5}experience",
+        "\\bmaximum (?:of\\s+)?(?:\\d+|one|two|three)\\s+(?:months?|years?)['’]?\\s*(?:of\\s+)?(?:\\w+[- ]?){0,5}experience",
+        "\\bgraduated (?:with)?in the (?:last|past)\\s+(?:\\d+|one|two|three|twelve|24)\\s+(?:months|years)\\b",
+        "\\bmust not (?:already )?have (?:more than|over)\\b[^.;\\n]{0,40}experience",
+        "\\b(?:recent graduates?|graduated) (?:only|within)\\b[^.;\\n]{0,40}\\b(?:months|years?)\\b"
+      ]
+    }
+  },
+  "dedupe": {
+    "_doc": "Duplicate matching. Company names: lowercase, punctuation removed, these legal suffixes stripped (whole words), then compared with spaces removed ('Cambridgeconsultants' == 'Cambridge Fieldworks'); glued_suffixes are also stripped from the end of the space-free name ('cambridgeconsultantslimited'). Titles: start-year phrasing ('(2027 start)', '- 2027 start', '2027') and trailing parentheses are ignored. Locations: a country-only location (country_only_locations) matches the same role+company anywhere in that market; two different cities stay separate postings.",
+    "company_suffixes": [
+      "inc",
+      "incorporated",
+      "ltd",
+      "limited",
+      "plc",
+      "llc",
+      "llp",
+      "gmbh",
+      "ag",
+      "bv",
+      "b v",
+      "nv",
+      "n v",
+      "sa",
+      "s a",
+      "sarl",
+      "s a r l",
+      "s à r l",
+      "kgaa",
+      "co kg",
+      "corp",
+      "corporation"
+    ],
+    "country_tails": ["uk", "u k", "ireland", "united kingdom", "great britain", "gb"],
+    "country_tails_doc": "common.clean_company_name: these trailing country words (with single-word legal suffixes around them) are dropped from a company name before dedupe and sponsor matching, so 'Brightwave Ireland Limited' == 'Brightwave' and 'Thornvale UK Limited' == 'Thornvale'. Not after 'of', 'the' or 'in' ('Shipwrights of Ireland' stays). England/Scotland/Wales are deliberately absent ('Civic Health England', 'Proteomics England'). A leading employer code of 2+ digits ('322 ', '8396 Ireland - ') is dropped too; one digit is kept ('3 Oaks Robotics', '7 Harbour Foods Group').",
+    "glued_suffixes": [
+      "limited",
+      "ltd",
+      "incorporated",
+      "inc",
+      "plc",
+      "llc",
+      "llp",
+      "gmbh",
+      "corporation"
+    ],
+    "country_only_locations": {
+      "united kingdom": "uk",
+      "uk": "uk",
+      "gb": "uk",
+      "great britain": "uk",
+      "england": "uk",
+      "scotland": "uk",
+      "wales": "uk",
+      "ireland": "ireland",
+      "republic of ireland": "ireland",
+      "netherlands": "netherlands",
+      "the netherlands": "netherlands",
+      "germany": "germany",
+      "deutschland": "germany",
+      "luxembourg": "luxembourg",
+      "india": "india"
+    }
+  },
+  "grad_schemes": {
+    "_doc": "is_grad_scheme = title contains any title_markers (whole word/phrase, case-insensitive). start_date (YYYY-MM, YYYY-MM-DD, or YYYY-MM~ for a season, or YYYY when only the year is known) is parsed from the title, then the description, with start_patterns in order.",
+    "title_markers": [
+      "Graduate",
+      "Graduate Programme",
+      "Graduate Program",
+      "Graduate Scheme",
+      "New Grad",
+      "Early Careers",
+      "2027 Start",
+      "Postgraduate",
+      "Post-graduate",
+      "PhD/Masters Programme",
+      "PhD/Masters Program"
+    ],
+    "start_patterns": [
+      "\\b(?:start(?:ing|s)?|start date|join(?:ing)?|commenc\\w*|begin(?:ning)?|intake)\\b[^.;\\n]{0,40}?\\b(?:between|from)\\s+(?:either\\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s*(?:-|–|and|to|or)\\s*(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+(\\d{4})",
+      "\\b(?:start(?:ing|s)?|start date|join(?:ing)?|commenc\\w*|begin(?:ning)?|intake)\\b[^.;\\n]{0,30}?\\b(?<!\\bto )(?<!\\buntil )(?<!\\btill )(?<!\\bthrough )(\\d{1,2})(?:st|nd|rd|th)?\\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?),?\\s+(\\d{4})",
+      "\\b(?:start(?:ing|s)?|start date|join(?:ing)?|commenc\\w*|begin(?:ning)?|intake)\\b[^.;\\n]{0,30}?\\b(?<!\\bto )(?<!\\buntil )(?<!\\btill )(?<!\\bthrough )(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})",
+      "\\b(?:start(?:ing|s)?|start date|join(?:ing)?|commenc\\w*|begin(?:ning)?|intake)\\b[^.;\\n]{0,30}?\\b(?<!\\bto )(?<!\\buntil )(?<!\\btill )(?<!\\bthrough )(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+(\\d{4})",
+      "\\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\s+(\\d{4})\\s+(?:start|intake|cohort)\\b",
+      "\\b(spring|summer|autumn|fall|winter)\\s+(\\d{4})\\s+(?:start|intake|cohort)\\b|\\b(?:start(?:ing|s)?|intake)\\b[^.;\\n]{0,20}?\\b(spring|summer|autumn|fall|winter)\\s+(\\d{4})",
+      "\\b(20\\d\\d)\\s+start\\b|\\bstart(?:ing)?\\s+(?:in\\s+)?(20\\d\\d)\\b"
+    ],
+    "season_month": {
+      "spring": "03",
+      "summer": "07",
+      "autumn": "09",
+      "fall": "09",
+      "winter": "01"
+    }
+  },
+  "newgrad": {
+    "_doc": "scripts/newgrad_pull.py source: SpeedyApply 2027 AI new-grad list (international). Rows are kept when their location matches an ENABLED market.",
+    "url": "https://raw.githubusercontent.com/speedyapply/2027-AI-College-Jobs/main/NEW_GRAD_INTL.md",
+    "page": "https://github.com/speedyapply/2027-AI-College-Jobs/blob/main/NEW_GRAD_INTL.md"
+  }
+}

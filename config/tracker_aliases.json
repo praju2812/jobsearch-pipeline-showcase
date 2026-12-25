@@ -1,0 +1,15 @@
+{
+  "_doc": "Extra listings that are the SAME job as an existing tracker.csv row but don't match it exactly (aggregator reposts under a different title, company spelling or URL). scripts/common.py tracker_identities() treats each listing as actioned while its parent tracker row is actioned, so a pull drops it like the original. 'tracker' must match the parent row's role/company/location (normalised the same way as dedupe). Add a listing only once you've confirmed it is the same posting. The entry below is a fictional example.",
+  "aliases": [
+    {
+      "tracker": {"role": "Backend Engineer - CX", "company": "Swapsy (Craftly)", "location": "London, UK"},
+      "note": "aggregator reposts of Swapsy JR1234 (fictional example)",
+      "listings": [
+        {"role": "Backend engineer in customer support", "company": "Swapsy", "location": "London, United Kingdom",
+         "url": "https://aggregator.example/jobs/1001"},
+        {"role": "Backend Engineer - CX", "company": "Swapsy Limited - Nova", "location": "London, United Kingdom",
+         "url": "https://aggregator.example/jobs/1002"}
+      ]
+    }
+  ]
+}

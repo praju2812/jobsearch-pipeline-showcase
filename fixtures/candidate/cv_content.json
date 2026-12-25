@@ -1,0 +1,25 @@
+{
+  "_doc": "Fictional CV content for the traceability tests. Summaries, project bullets and skills lines are what a tailored CV would render; every named tool and every skill token must appear in RESUME_MASTER.md.",
+  "summary": {
+    "ML": "MSc AI candidate with about two years of production backend engineering in Java, Spring Boot and FastAPI, now building retrieval and ML systems in Python with scikit-learn and PyTorch.",
+    "AI": "Backend engineer turned applied AI engineer: built a hybrid RAG system (BM25 plus dense retrieval, RRF, ChromaDB) on top of two years of Python and Java microservices."
+  },
+  "summary_eu": {
+    "ML": "MSc AI candidate with about two years of production backend engineering in Java and Python, building ML systems with scikit-learn and PyTorch.",
+    "AI": "Applied AI engineer with a hybrid RAG project (BM25, RRF, ChromaDB) and two years of FastAPI and Spring Boot microservices."
+  },
+  "projects": {
+    "docs_qa": {"bullets": [
+      "Improved answer relevance over a dense-only baseline on a 30-question set, by combining BM25 and sentence-transformers retrieval with reciprocal rank fusion.",
+      "Served the pipeline through FastAPI and deployed it on Hugging Face Spaces, with ChromaDB as the vector store."
+    ]},
+    "churn": {"bullets": [
+      "Built a scikit-learn gradient-boosting churn model with pandas and numpy features, tracking runs in MLflow."
+    ]}
+  },
+  "skills": {
+    "ML": [["Languages", "Python, Java, SQL"], ["ML", "scikit-learn, PyTorch, pandas, numpy, MLflow"], ["Retrieval", "RAG, BM25, RRF, ChromaDB"]],
+    "AI": [["Languages", "Python, Java, SQL"], ["LLM and retrieval", "RAG, LangChain, Hugging Face, sentence-transformers, ChromaDB"], ["Backend", "FastAPI, Docker"]],
+    "BE": [["Languages", "Java, Python, SQL"], ["Backend", "Spring Boot, FastAPI, REST, microservices, Elasticsearch, PostgreSQL"], ["Tooling", "Docker, Git, k6, JUnit"]]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "_doc": "Fictional application config whose tracker row has an applied date: frozen, so the skills test skips it even if the master is reworded later.",
+  "tracker_key": "Brightwave | Software Engineer - Python",
+  "recipe": {
+    "variant": "ML",
+    "skills_lines": [["Languages", "Python, Java, SQL"]]
+  }
+}

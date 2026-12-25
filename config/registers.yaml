@@ -1,0 +1,28 @@
+# Fixed on-disk locations for the sponsor registers.
+#
+# This is the SINGLE source for where the registers live. There is no globbing and no
+# "find the latest CSV" logic anywhere else — scripts/registers.py:load_register(country)
+# reads these paths and nothing else. Paths are relative to the repo root.
+#
+# If a file named here is missing, the run STOPS with an error naming the expected path
+# (never a silent "not checked"). If it is older than `stale_days`, the run WARNS with the
+# file's date but still uses it — old is not missing.
+
+stale_days: 30
+
+registers:
+  uk:
+    # GOV.UK Register of Licensed Sponsors (Workers). One click, updated most days.
+    # Download the CSV and save it to exactly this path:
+    path: pipeline/uk_sponsor_register.csv
+    source: https://www.gov.uk/government/publications/register-of-licensed-sponsors-workers
+    # CSV columns: Organisation Name, Town/City, County, Type & Rating, Route
+    format: uk_gov
+
+  nl:
+    # IND public register of recognised sponsors (regular labour + highly skilled migrants).
+    # Refresh with: python scripts/check_sponsors_nl.py --refresh  (writes to this path).
+    path: pipeline/ind_register.csv
+    source: https://ind.nl/en/public-register-recognised-sponsors/public-register-regular-labour-and-highly-skilled-migrants
+    # CSV columns: organisation, kvk
+    format: ind

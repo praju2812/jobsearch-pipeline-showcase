@@ -1,0 +1,27 @@
+# Credentials / API keys
+.env
+.env.*
+!.env.example
+*.key
+.claude/settings.local.json
+
+# Local job data: staged roles, tracker, scores, registers, shortlists, logs.
+# Nothing under pipeline/ except the two gate scripts is ever committed; the tests use
+# fixtures/ (synthetic) instead.
+pipeline/*
+!pipeline/check_shortlist.py
+!pipeline/preflight.py
+demo_out/
+
+# Your own candidate files, if you keep them in the repo tree
+/candidate_private/
+/RESUME_MASTER.md
+/applications/
+/cover_letters/
+/drafts/
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/

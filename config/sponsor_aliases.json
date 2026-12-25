@@ -1,0 +1,20 @@
+{
+  "_doc": "Ad brand / trading name -> the legal entity as written on the UK Home Office sponsor register (pipeline/uk_sponsor_register.csv). Read by scripts/check_sponsors.py; both sides are normalised the same way as the register. Add an entry ONLY after finding the exact legal name on the register: the brand on a job ad often differs from the licensed entity, and without the alias the matcher reads 'not on register'. The daily shortlist lists not-on-register companies that have a likely legal entity on the register, as candidates for this file. A brand whose employing entity is a different, unlisted company belongs in GROUP_LICENSED (check_sponsors.py), not here.",
+  "aliases": {
+    "TMR": "Thorne Mason Reid",
+    "Just Dine Takeaway.com": "Just Dine Holding Limited",
+    "Just Dine Takeaway": "Just Dine Holding Limited",
+    "Cobaltix Invent": "Cobaltix UK PLC",
+    "KLMeridianTrust": "KLMeridian Trust Bank, National Association",
+    "KLMeridian Trust": "KLMeridian Trust Bank, National Association",
+    "KL Meridian Trust": "KLMeridian Trust Bank, National Association",
+    "KL Meridian": "KLMeridian Trust Bank, National Association",
+    "K.L. Meridian": "KLMeridian Trust Bank, National Association"
+  },
+  "_verified": {
+    "Just Dine Holding Limited": "register 2026-12-24: London, A-rated, Skilled Worker + Global Business Mobility. No 'Just Dine.co.uk Ltd' entry exists on the register; 'Lunch Larder Ltd t/a Just Dine for Business' is a different business.",
+    "KLMeridian Trust Bank, National Association": "register 2026-12-24: London, A-rated, Skilled Worker + Global Business Mobility (Graduate Trainee, Senior or Specialist Worker). The only KLMeridian entity on the register. 'KLMeridianTrust' (glued, as LinkedIn shows it) read 'not on register' on the first live shortlist.",
+    "Cobaltix UK PLC": "register 2026-12-24: London, A-rated, Skilled Worker + Global Business Mobility (Graduate Trainee, Senior or Specialist Worker).",
+    "Thorne Mason Reid": "trading-as brand of 'Thorne Limited, trading as Thorne Mason Reid plc' (moved from the old COMPANY_ALIASES constant)."
+  }
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Template for the daily pipeline job. scripts/daily_job.sh install fills in __PYTHON__ and
+  __REPO__ and copies it to ~/Library/LaunchAgents/. StartCalendarInterval: launchd runs the
+  job at 08:00; if the Mac is asleep then, it runs once on the next wake (missed runs are
+  coalesced). It does not run while the Mac is shut down.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.jobsearch.daily-pull</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__PYTHON__</string>
+    <string>__REPO__/scripts/daily_pull.py</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>8</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>StandardOutPath</key>
+  <string>__REPO__/pipeline/logs/launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/pipeline/logs/launchd.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/usr/local/bin:/usr/bin:/bin</string>
+  </dict>
+</dict>
+</plist>

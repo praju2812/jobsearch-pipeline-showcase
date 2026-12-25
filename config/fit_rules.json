@@ -1,0 +1,226 @@
+{
+  "_doc": "Fit rules for ranking pulled roles by FIXED-mismatch risk (things I can't change quickly: skills, experience, level, visa, start date, degree, location). Volume/competition rejections are acceptable; fixed-mismatch rejections are what these rules avoid. A small, deliberate stretch is OK. Applied after every pull (CLAUDE.md, Score stage). Output: pipeline/fit_shortlist_<date>.md. Never tailors, never marks applied.",
+  "version": "2026-10-28",
+  "recency_days": 14,
+
+  "role_families": [
+    "AI Engineer",
+    "ML Engineer",
+    "Applied AI / LLM Engineer",
+    "NLP Engineer",
+    "junior MLOps",
+    "Associate/Junior Data Scientist",
+    "Backend Engineer (Java/Spring Boot or Python/FastAPI)"
+  ],
+
+  "hard_filters": [
+    {
+      "id": "experience",
+      "reason_word": "experience",
+      "rule": "Exclude if required years > 3, except 3-4 years allowed as STRETCH only; 5+ excluded.",
+      "interpretation": "<=3 yrs: eligible for any tier. >3 and <=4 yrs: STRETCH at best. >4 yrs: excluded. Judge on the JD's stated years, not the title.",
+      "skill_years_rule": "Skill-specific years (e.g. '2+ years production Python') are compared against the caps in RESUME_MASTER.md (e.g. the PYTHON DURATION note). A firm minimum above the cap means Considered (experience). A minimum with a stated alternative the master meets (e.g. 'or internship experience') is not firm."
+    },
+    {
+      "id": "level",
+      "reason_word": "level",
+      "rule": "Judge from JD text, not title. Exclude if the JD expects technical leadership, mentoring, owning architecture or leading teams, or the title is Senior/Lead/Principal/Staff/Head/Manager/AVP/VP/Architect, unless the JD text is clearly early-career.",
+      "title_markers": ["Senior", "Sr", "Lead", "Principal", "Staff", "Head", "Manager", "AVP", "VP", "Architect"],
+      "jd_markers": ["technical leadership", "mentor", "mentoring", "own the architecture", "owning architecture", "lead a team", "leading teams", "line management"],
+      "early_career_override_example": "Hartwell BDP SDE II: 'pairing with senior engineers', 'working knowledge of Java'",
+      "salary_senior_signal_gbp": 75000,
+      "salary_rule": "A salary band starting above GBP 75k is a senior signal.",
+      "unconfirmed_rule": "Unstated or unconfirmed level is not a pass: tier Considered (level) until the JD or the employer's careers page confirms early-career or mid level."
+    },
+    {
+      "id": "skills",
+      "reason_word": "skills",
+      "rule": "Exclude if any MUST-HAVE (not nice-to-have) is outside RESUME_MASTER.md and is core to the role.",
+      "examples": [
+        "React/TypeScript front-end",
+        "C#/.NET",
+        "Go-primary",
+        "Scala-primary with no JVM transfer stated",
+        "mainframe",
+        "Kafka/Flink as core",
+        "Open Banking/OAuth/mTLS",
+        "deep learning for time series",
+        "commercial LLM fine-tuning",
+        "building agents/MCP servers as the main work",
+        "PhD"
+      ]
+    },
+    {
+      "id": "visa",
+      "reason_word": "visa",
+      "rule": "Exclude if the employer is not on the UK sponsor register (hand-check the exact legal entity) AND the JD does not offer sponsorship; or the JD says sponsorship is never available.",
+      "note": "I answer 'Yes' to future sponsorship on forms. Register: pipeline/uk_sponsor_register.csv (UK), IND register (NL). Flag the stance; this rule is my decision, not a blanket 'no sponsorship needed' claim (CLAUDE.md rule 4)."
+    },
+    {
+      "id": "start_date",
+      "reason_word": "start",
+      "rule": "Exclude if the JD says immediate/ASAP start or a start before Feb 2027. No stated urgency is fine."
+    },
+    {
+      "id": "degree",
+      "reason_word": "degree",
+      "rule": "Exclude if the JD requires a specific degree I don't have (e.g. '2:1 in Computer Science only'). FLAG, don't exclude, if it is 'STEM' or 'CS or related'.",
+      "uniform_rule": "Apply filter 6 the same way to every role: a clause naming fields that exclude Electronics Engineering is an exclusion, whatever the role's other fit.",
+      "new_grad_rule": "New-grad roles requiring a Bachelor's that graduates in 2026/27 are excluded (degree): the B.Tech graduated in 2023.",
+      "my_degrees": ["MSc Artificial Intelligence (Example University, Jan 2027)", "BEng Electronic Engineering (Example Institute)"]
+    },
+    {
+      "id": "location",
+      "reason_word": "location",
+      "rule": "Exclude if not in the UK (any UK location, including remote and hybrid) or Dublin, Ireland. Netherlands, Germany, Luxembourg and other countries are excluded. The Isle of Man, Jersey and Guernsey are excluded: they run separate immigration systems, so the Graduate Route and UK sponsorship don't apply there.",
+      "uk_wide": true,
+      "allowed": ["UK (any location, incl. remote/hybrid)", "Dublin, Ireland"],
+      "excluded": ["Isle of Man", "Jersey", "Guernsey", "St Helier", "St Peter Port"],
+      "unconfirmed_rule": "Unstated or unconfirmed location is not a pass: tier Considered (location) until the JD or careers page confirms a UK location, UK remote or Dublin. A multi-city requisition counts only if a UK location or Dublin is named for this role.",
+      "commute_check": "Offices outside London are not auto-passed: report the office town and required office days in a 'commute check' field, and leave the decision to me."
+    },
+    {
+      "id": "source",
+      "reason_word": "agency",
+      "rule": "Exclude recruitment agencies and job-board-only postings (no identifiable employer listing)."
+    },
+    {
+      "id": "recency",
+      "reason_word": "stale",
+      "rule": "Exclude postings older than recency_days (14).",
+      "undated_rule": "Undated postings are listed separately, unranked. Never count them as stale.",
+      "repost_max_days": 60,
+      "repost_rule": "A posting reposted inside the recency window whose employer listing was first published no more than repost_max_days ago is kept and flagged 'reposted: first published <date>', not excluded as stale (the Quillo case, first published 2026-09-16). First published more than repost_max_days ago stays stale (the Vidlo case, first published 2026-05-19). The first-published date comes from the employer's own listing (e.g. Greenhouse first_published) or the full read."
+    }
+  ],
+
+  "patterns": {
+    "_doc": "Regex fragments used by scripts/fit_filter.py, joined with | and matched case-insensitively. london_commutable: towns/areas within a London commute (location text). agency_names: FULL agency names (two or more words, e.g. 'sanderson recruitment'), matched as whole words anywhere in the company name; a single brand word is never matched inside a longer name, since it can be a real employer ('Sanderson Textiles Group', 'Franklin Templeton', 'Signify', 'Opus 2', 'Reed Smith'). agency_boards: job boards/aggregators (distinctive single tokens). agency_descriptors: words that only agencies use in their names ('recruitment', 'resourcing', 'staffing'); 'resources' alone is not one ('Applied Optics Resources'). agency_exact: the WHOLE company name, raw or normalised (legal suffix and punctuation stripped): bare brands like 'hays' or 'harnham' live here, except brands whose bare name is also a real employer's (sanderson, signify, opus, templeton, hydrogen, progressive, annapurna, cathcart, gravitas, x4). Changed 2026-12-24. non_uk_locations: a location naming any of these is not UK even if the source tagged it gb (unless it also names the UK or Ireland). job_board_urls: URL substrings of job boards (excluded when the row has no company). company_aliases: normalised company keys mapped to the key used in the tracker, for the repeat-company flag.",
+    "london_commutable": [
+      "london", "reading", "slough", "guildford", "woking", "croydon", "cambridge", "oxford",
+      "watford", "st\\.? albans", "milton keynes", "luton", "stevenage", "hemel", "welwyn", "hatfield",
+      "chelmsford", "crawley", "uxbridge", "staines", "egham", "kingston", "richmond", "bracknell",
+      "maidenhead", "high wycombe", "basingstoke", "harlow", "brentford", "wembley", "stratford", "canary wharf",
+      "city of london", "westminster", "hammersmith", "chiswick", "camden", "islington", "southwark", "farnborough",
+      "surrey", "berkshire", "hertfordshire", "middlesex", "essex", "kent", "dartford", "sevenoaks",
+      "tonbridge", "bromley", "sutton", "epsom", "leatherhead", "weybridge", "sunbury", "feltham",
+      "heathrow", "hounslow", "ealing", "harrow", "enfield", "barnet", "romford", "ilford",
+      "greenwich", "wimbledon", "brighton", "gatwick", "redhill", "reigate", "dorking", "bishop's stortford",
+      "hertford", "letchworth", "bedford", "aylesbury", "wokingham", "newbury", "didcot", "abingdon",
+      "harwell", "bicester", "beaconsfield", "gerrards cross", "amersham", "chesham", "rickmansworth", "borehamwood",
+      "potters bar", "cheshunt", "waltham", "loughton", "brentwood", "basildon", "southend", "gravesend",
+      "maidstone", "ashford"
+    ],
+    "agency_names": [
+      "robert half", "robert walters", "michael page", "page group", "oliver bernard", "understanding recruitment", "burns sheehan", "la fosse",
+      "tenth revolution", "jefferson frank", "nigel frank", "mason frank", "frank recruitment", "spectrum it", "explore group", "client server",
+      "trust in soda", "computer futures", "nicholson glover", "square one", "stott and may", "hamlyn williams", "owen daniels", "morgan mckinley",
+      "hunter bond", "oho group", "mcgregor boyall", "cross border talents", "harvey nash", "oxford knight", "vertus partners", "digital waffle",
+      "owen thomas", "boost talent", "gazelle global", "tech talent network", "sure exec search", "mason alexander", "talent (partners|solutions|acquisition)", "search (ltd|limited|partners)",
+      "people (ltd|limited)", "consultancy group", "employment agency", "harrington starr", "information tech consultants", "technify talent", "anson mccade", "nextmind solutions",
+      "adria solutions", "hays specialist recruitment", "hays technology", "hays construction and property", "hays professional solutions", "hays recruitment", "harnham data", "harnham data & analytics",
+      "harnham data and analytics", "harnham data &amp; analytics", "reed technology", "reed specialist recruitment", "reed recruitment", "randstad digital", "randstad technologies", "randstad finance",
+      "randstad delivery", "randstad sourceright", "randstad uk", "adecco uk", "adecco group", "hydrogen group", "opus recruitment solutions", "opus talent solutions",
+      "xcede group", "lorien impellam", "lorien resourcing", "venturi group", "searchability ns&d", "searchability ns&amp;d", "searchability ns d", "cathcart technology",
+      "interquest group", "annapurna hr", "annapurna recruitment", "progressive recruitment", "experis uk", "experis it", "akkodis uk", "akkodis germany",
+      "modis uk", "huxley associates", "huxley banking", "huxley it", "gravitas recruitment", "gravitas group", "salt search", "salt recruitment",
+      "templeton recruitment", "templeton and partners", "signify technology", "x4 technology", "x4 group", "damia group", "sanderson recruitment", "sanderson government and defence",
+      "sanderson government & defence", "sthree uk", "sthree germany", "nexere consulting", "reperio human capital", "empresaria uk", "empresaria group", "alten consulting services",
+      "alten ltd", "acceler8 talent", "xperteez technology", "square one resources", "cs resources", "ic resources", "additional resources", "strategic resources",
+      "enterprise digital resources"
+    ],
+    "agency_boards": [
+      "jobheron", "careerwallet", "cv-library", "totaljobs", "jobsite", "whatjobs", "jooble", "talent\\.com",
+      "efinancialcareers", "jobverse", "trg\\."
+    ],
+    "agency_descriptors": [
+      "recruit\\w*", "resourcing", "resource (partners|managers|group)", "staffing", "headhunt\\w*"
+    ],
+    "agency_exact": [
+      "webbyfox.*", "develop", "women in data.*", "fruition.*", "jobgether", "vallum.*", "ec1 partners", "e-solutions",
+      "travelhrportal", "spait.*", "turing", "job\\s+tether.*", "crossover", "mercor", "outlier", "dataannotation",
+      "micro1", "bridgehire", "remotestar", "hays", "harnham", "reed", "randstad", "adecco",
+      "xcede", "lorien", "venturi", "searchability", "interquest", "experis", "akkodis", "modis",
+      "huxley", "investigo", "salt", "saragossa", "glocomms", "damia", "sthree", "nexere",
+      "haystack", "hawksworth", "teksystems", "reperio", "leap29", "empresaria", "alten", "acceler8",
+      "xperteez", "linuxrecruit"
+    ],
+    "non_uk_locations": [
+      "spain", "barcelona", "madrid", "france", "paris", "belgium", "brussels", "germany",
+      "berlin", "munich", "netherlands", "amsterdam", "luxembourg", "portugal", "lisbon", "italy",
+      "milan", "poland", "warsaw", "switzerland", "zurich", "austria", "vienna", "sweden",
+      "stockholm", "denmark", "copenhagen", "norway", "finland", "czech", "prague", "romania",
+      "india", "bangalore", "bengaluru", "united states", "usa", "canada", "toronto", "singapore",
+      "dubai", "united arab emirates", "australia", "sydney", "europe"
+    ],
+    "company_aliases": {
+      "klmt": "klmeridiantrust", "klmeridian": "klmeridiantrust", "klmeridiantrustbanknationalassociation": "klmeridiantrust"
+    },
+    "job_board_urls": [
+      "whatjobs", "jooble", "talent\\.com", "cv-library", "totaljobs", "jobsora", "careerjet", "neuvoo",
+      "jobrapido", "reed\\.co\\.uk"
+    ]
+  },
+
+  "skill_match": {
+    "rule": "For survivors, list the JD's must-haves and nice-to-haves separately. Score each must-have met / partial / missing, citing the RESUME_MASTER.md line.",
+    "fixed_partials": {
+      "Kubernetes": "partial (service deployment YAML, Ops-applied)",
+      "CI/CD": "partial (Azure DevOps triggered releases, Ops-owned; no pipeline design)",
+      "Terraform": "partial (coursework)",
+      "deployment": "partial (Ops-owned in the candidate's previous role)",
+      "Agile": "unconfirmed"
+    },
+    "formula": "must_have_match_pct = (met + 0.5 * partial) / number_of_must_haves",
+    "named_tech_rule": "For Kafka/Flink and similar named technologies not in RESUME_MASTER.md, quote the JD line and state whether it is a must-have or a nice-to-have."
+  },
+
+  "tiers": {
+    "STRONG": "Passes every hard filter, >=80% must-have match, required years <=3, early-career or mid level by JD text.",
+    "STRETCH": "Passes every hard filter, 60-79% match, OR required years 3-4 with everything else strong. At most one must-have gap, and it must be learnable (named in the JD as 'willing to learn' or similar).",
+    "Considered": "Everything else, with a one-word reason.",
+    "graduate_schemes": "Allowed, but flag the start date and the months of gap after February 2027."
+  },
+
+  "company_notes": {
+    "Hartwell": "No visa sponsorship below L3 (SDE3 / SDM), per a recruiter check (fictional example). Treat SDE I/II roles as Considered (visa) unless the JD says otherwise."
+  },
+
+  "company_rules": [
+    {
+      "_doc": "Machine-readable form of company_notes, applied by scripts/fit_filter.py in the JD screen. A row whose company key starts with company_key and whose title matches title_regex gets reason; skipped when the JD offers sponsorship.",
+      "note": "Hartwell",
+      "company_key": "hartwell",
+      "title_regex": "\\b(?:sde|software development engineer|software engineer)[\\s-]*(?:i{1,2}|[12])\\b",
+      "reason": "visa"
+    }
+  ],
+
+  "history": {
+    "rule": "Read tracker rejections with notes (e.g. Northgate API 'level', MODAX) and flag any new role that resembles a past rejection's mismatch.",
+    "repeat_company_rule": "If I was rejected by the same company in the last 3 months, show the rejected role and its date (the REJECTED date in the tracker notes, else the applied date)."
+  },
+
+  "flags": {
+    "on_call": "Flag on-call or weekend rotas, quoting the JD line.",
+    "salary_floor_gbp": 45000,
+    "salary_floor": "If a stated GBP salary's top end is below salary_floor_gbp, flag 'below £45k floor: <stated range>'. Flag only, never exclude."
+  },
+
+  "output": {
+    "path": "pipeline/fit_shortlist_<date>.md",
+    "max_roles": 12,
+    "order": "STRONG first, then STRETCH",
+    "fill_rule": "Fill the top 12 by tier, not by rank alone: every STRONG role first, then STRETCH by match. Show fewer than 12 if fewer qualify.",
+    "fields": [
+      "company", "title", "link", "posting date", "location and office days", "required years",
+      "level signals quoted from the JD", "must-have match % with the missing items named",
+      "sponsor entity and register rating", "start-date signal", "degree rule", "salary if stated",
+      "commute check (non-London offices)", "on-call flag", "repeat-company flag", "salary flag",
+      "one line on the single biggest risk"
+    ],
+    "register_date": "State the date and organisation count of the sponsor register file used.",
+    "footer": "Counts excluded per hard-filter reason.",
+    "never": ["tailor anything", "mark anything applied"]
+  }
+}

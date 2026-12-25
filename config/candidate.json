@@ -1,0 +1,14 @@
+{
+  "_doc": "The candidate the pipeline works for. This repo ships a FICTIONAL candidate (Alex Sample) so every test runs on synthetic data. Replace with your own details locally; the visa block is inserted verbatim at the top of each daily shortlist, and pipeline/check_shortlist.py fails a shortlist that lacks it. candidate_dir holds the ground-truth master, the CV content and application configs that the traceability tests read; tracker is the tracker the tests read when pipeline/tracker.csv is absent.",
+  "name": "Alex Sample (fictional)",
+  "availability_from": "March 2027",
+  "candidate_dir": "fixtures/candidate",
+  "tracker_fixture": "fixtures/tracker.sample.csv",
+  "visa_block": [
+    "**Visa and availability**",
+    "- UK Student visa, valid to 31 May 2027 (fictional candidate).",
+    "- Graduate Route application planned once MSc results are confirmed; it lasts 18 months.",
+    "- Available full-time from March 2027.",
+    "- Skilled Worker sponsorship needed after the Graduate Route ends, so sponsor status matters for permanent roles."
+  ]
+}
